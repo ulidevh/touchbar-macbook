@@ -1,0 +1,11 @@
+[Unit]
+Description=Suspender si la tapa sigue cerrada y la Mac encendida
+After=systemd-logind.service
+
+[Service]
+ExecStart=/usr/local/bin/tapa-vigilante
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,28 @@
+#!/bin/sh
+# Suspende la Mac si la tapa lleva más de un minuto cerrada y sigue encendida, aunque un programa
+# lo bloquee. No hace nada si hay una pantalla externa conectada. Anota quién bloqueaba:
+#   journalctl -t tapa-vigilante
+RAIZ=${RAIZ:-}              # solo para pruebas
+PAUSA=${PAUSA:-30}
+
+tapa_cerrada() { grep -qs closed "$RAIZ"/proc/acpi/button/lid/*/state; }
+
+pantalla_externa() {        # card1-USB-1 es la Touch Bar y eDP la pantalla interna: no cuentan
+    for p in "$RAIZ"/sys/class/drm/card*-DP-* "$RAIZ"/sys/class/drm/card*-HDMI-* \
+             "$RAIZ"/sys/class/drm/card*-DVI-* "$RAIZ"/sys/class/drm/card*-VGA-*; do
+        [ "$(cat "$p/status" 2>/dev/null)" = connected ] && return 0
+    done
+    return 1
+}
+
+veces=0
+while :; do
+    if tapa_cerrada && ! pantalla_externa; then veces=$((veces + 1)); else veces=0; fi
+    if [ "$veces" -ge 3 ]; then
+        veces=0
+        { echo "Tapa cerrada y la Mac seguía encendida: se suspende. Bloqueos activos:"
+          systemd-inhibit --list --no-pager --no-legend | grep -w block; } | logger -t tapa-vigilante
+        systemctl suspend --check-inhibitors=no || logger -t tapa-vigilante "No se pudo suspender"
+    fi
+    sleep "$PAUSA"
+done

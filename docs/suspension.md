@@ -11,6 +11,7 @@ vuelven la pantalla, la Touch Bar y el Wi-Fi. Probado en MacBookPro14,2.
 | El T1 y su controlador USB la despertaban al instante | Quitarles el permiso de despertar | `91-ibridge-no-wakeup.rules` |
 | La Touch Bar no volvía | Detener `tiny-dfr` antes y reiniciar la barra después | `touchbar-resume` |
 | La luz del teclado se quedaba encendida | Apagarla al dormir y restaurarla al despertar | `teclado-luz` |
+| A veces ignoraba la tapa y seguía encendida | Suspenderla si pasa más de un minuto así | `tapa-vigilante` |
 
 ## Instalar
 
@@ -32,7 +33,28 @@ GRUB_CMDLINE_LINUX_DEFAULT="quiet pcie_port_pm=off mem_sleep_default=s2idle"
 
 ```
 sudo update-grub
+sudo systemctl enable tapa-vigilante
 sudo reboot
+```
+
+## Si sigue encendida con la tapa cerrada o gasta mucha batería
+
+`tapa-vigilante` suspende la Mac aunque un programa lo bloquee, salvo con una pantalla externa
+conectada. También interrumpe lo que dejes trabajando con la tapa cerrada, como Docker. Para ver
+cuándo actuó y qué bloqueos había:
+
+```
+sudo journalctl -t tapa-vigilante
+```
+
+Para permitir una vez que siga trabajando con la tapa cerrada: `sudo systemctl stop tapa-vigilante`
+(vuelve al reiniciar).
+
+`bateria-registro` anota la batería al dormir y al despertar. Si a una línea «duerme» no le sigue
+«despierta», la Mac no volvió de esa suspensión:
+
+```
+cat /var/log/bateria-suspension.log
 ```
 
 ## Qué la despierta

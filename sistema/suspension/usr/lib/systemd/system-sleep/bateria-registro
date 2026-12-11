@@ -1,0 +1,23 @@
+#!/bin/sh
+# Anota la batería al dormir y al despertar en /var/log/bateria-suspension.log
+# Si a una línea "duerme" no le sigue "despierta", la Mac no volvió de esa suspensión.
+RAIZ=${RAIZ:-}              # solo para pruebas
+BAT=$RAIZ/sys/class/power_supply/BAT0
+LOG=$RAIZ/var/log/bateria-suspension.log
+PREVIO=$RAIZ/run/bateria-registro
+[ -r "$BAT/charge_now" ] || exit 0
+ahora=$(date +%s); carga=$(cat "$BAT/charge_now"); llena=$(cat "$BAT/charge_full"); estado=$(cat "$BAT/status")
+case "$1" in
+  pre)
+    echo "$ahora $carga" > "$PREVIO"
+    echo "$(date '+%F %T') duerme    $((100 * carga / llena))% ($estado)" >> "$LOG"
+    sync "$LOG" ;;
+  post)
+    [ -r "$PREVIO" ] || exit 0
+    read -r t0 c0 < "$PREVIO"; rm -f "$PREVIO"
+    awk -v f="$(date '+%F %T')" -v s=$((ahora - t0)) -v a="$c0" -v b="$carga" -v l="$llena" -v e="$estado" 'BEGIN {
+        h = s / 3600; printf "%s despierta %d%% (%s) tras %.1f h", f, 100 * b / l, e, h
+        if (h >= 0.25) printf ", cambio %+.1f%% por hora", 100 * (b - a) / l / h
+        print "" }' >> "$LOG" ;;
+esac
+exit 0
