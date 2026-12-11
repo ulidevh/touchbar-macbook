@@ -1,0 +1,7 @@
+{
+  "uuid": "touchbar-ventana@dev.local",
+  "name": "Touch Bar: ventana activa",
+  "description": "Escribe la clase y el título de la ventana activa en $XDG_RUNTIME_DIR/touchbar-ventana para que la Touch Bar cambie de botones según el programa.",
+  "shell-version": ["48"],
+  "version": 1
+}

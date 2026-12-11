@@ -1,0 +1,10 @@
+#!/bin/sh
+# Apaga la luz del teclado al suspender (en s2idle se quedaba encendida) y la restaura al despertar.
+LED=/sys/class/leds/spi::kbd_backlight/brightness
+GUARDADO=/run/teclado-luz.brillo
+[ -w "$LED" ] || exit 0
+case "$1" in
+  pre)  cat "$LED" > "$GUARDADO"; echo 0 > "$LED" ;;
+  post) [ -f "$GUARDADO" ] && cat "$GUARDADO" > "$LED"; rm -f "$GUARDADO" ;;
+esac
+exit 0

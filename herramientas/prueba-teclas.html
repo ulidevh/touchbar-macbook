@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>YouTube prueba de teclas</title>
+<style>
+  body { font: 28px system-ui, sans-serif; background: #111; color: #eee; margin: 0; padding: 40px; }
+  #ultima { font-size: 64px; color: #8f8; margin: 30px 0; }
+  li { font-size: 22px; color: #aaa; }
+</style>
+<p>Prueba de la Touch Bar: toca los botones de la barra de video.<br>
+Si esta página recibe la tecla, aparece aquí (y en el título de la pestaña).</p>
+<div id="ultima">(esperando tecla…)</div>
+<ol id="lista" reversed></ol>
+<script>
+  // Solo muestra las teclas que recibe la página; no envía nada a ningún lado.
+  const ultima = document.getElementById('ultima');
+  const lista = document.getElementById('lista');
+  addEventListener('keydown', (e) => {
+    const t = [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Super', e.key]
+      .filter(Boolean).join('+');
+    ultima.textContent = t;
+    document.title = 'YouTube prueba: ' + t;
+    const li = document.createElement('li');
+    li.textContent = new Date().toLocaleTimeString() + '  ' + t + '  (' + e.code + ')';
+    lista.prepend(li);
+    e.preventDefault();
+  });
+</script>

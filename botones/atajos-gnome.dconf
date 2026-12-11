@@ -1,0 +1,22 @@
+[/]
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/terminal/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/claude/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/monitor/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/disco/']
+
+[custom-keybindings/claude]
+binding='<Super><Alt>c'
+command="gnome-terminal --tab --title=Claude -- bash -lc 'claude; exec bash'"
+name='Claude en pestaña nueva'
+
+[custom-keybindings/disco]
+binding='<Super><Alt>d'
+command='baobab'
+name='Uso de disco'
+
+[custom-keybindings/monitor]
+binding='<Super><Alt>m'
+command='gnome-system-monitor'
+name='Monitor del sistema'
+
+[custom-keybindings/terminal]
+binding='<Control><Alt>t'
+command='gnome-terminal'
+name='Terminal'

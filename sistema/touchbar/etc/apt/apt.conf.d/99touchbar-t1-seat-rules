@@ -1,0 +1,2 @@
+// Regenera /etc/udev/rules.d/71-seat.rules cuando systemd actualiza la suya (Touch Bar T1).
+DPkg::Post-Invoke { "if [ -x /usr/local/bin/touchbar-t1-gen-seat-rules ] && [ /usr/lib/udev/rules.d/71-seat.rules -nt /etc/udev/rules.d/71-seat.rules ]; then /usr/local/bin/touchbar-t1-gen-seat-rules; fi"; };

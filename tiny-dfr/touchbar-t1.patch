@@ -1,0 +1,639 @@
+diff --git a/src/config.rs b/src/config.rs
+index 063c318..03d5f7b 100644
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -37,6 +37,12 @@ struct ConfigProxy {
+     double_press_switch_layers: Option<u32>,
+     primary_layer_keys: Option<Vec<ButtonConfig>>,
+     media_layer_keys: Option<Vec<ButtonConfig>>,
++    emoji_layer_keys: Option<Vec<ButtonConfig>>,
++    more_layer_keys: Option<Vec<ButtonConfig>>,
++    more2_layer_keys: Option<Vec<ButtonConfig>>,
++    more3_layer_keys: Option<Vec<ButtonConfig>>,
++    more4_layer_keys: Option<Vec<ButtonConfig>>,
++    more5_layer_keys: Option<Vec<ButtonConfig>>,
+ }
+ 
+ fn array_or_single<'de, D>(deserializer: D) -> Result<Vec<Key>, D::Error>
+@@ -75,12 +81,17 @@ pub struct ButtonConfig {
+     pub theme: Option<String>,
+     pub time: Option<String>,
+     pub battery: Option<String>,
++    // Monitor de rendimiento (gráfica de CPU + RAM). Valor: "cpu".
++    pub monitor: Option<String>,
+     pub locale: Option<String>,
+     #[serde(deserialize_with = "array_or_single", default)]
+     pub action: Vec<Key>,
+     pub stretch: Option<usize>,
+     pub icon_width: Option<i32>,
+     pub icon_height: Option<i32>,
++    // Texto a escribir (p. ej. un emoji) con Ctrl+Shift+U + código + espacio (IBus/GTK).
++    #[serde(rename = "Type")]
++    pub type_text: Option<String>,
+ }
+ 
+ fn load_font(name: &str) -> FontFace {
+@@ -98,7 +109,7 @@ fn load_font(name: &str) -> FontFace {
+     FontFace::create_from_ft(&face).unwrap()
+ }
+ 
+-fn load_config(width: u16) -> (Config, [FunctionLayer; 2]) {
++fn load_config(width: u16) -> (Config, [FunctionLayer; 8]) {
+     let mut base =
+         toml::from_str::<ConfigProxy>(&read_to_string("/usr/share/tiny-dfr/config.toml").unwrap())
+             .unwrap();
+@@ -115,6 +126,12 @@ fn load_config(width: u16) -> (Config, [FunctionLayer; 2]) {
+         base.primary_layer_keys = user.primary_layer_keys.or(base.primary_layer_keys);
+         base.active_brightness = user.active_brightness.or(base.active_brightness);
+         base.double_press_switch_layers = user.double_press_switch_layers.or(base.double_press_switch_layers);
++        base.emoji_layer_keys = user.emoji_layer_keys.or(base.emoji_layer_keys);
++        base.more_layer_keys = user.more_layer_keys.or(base.more_layer_keys);
++        base.more2_layer_keys = user.more2_layer_keys.or(base.more2_layer_keys);
++        base.more3_layer_keys = user.more3_layer_keys.or(base.more3_layer_keys);
++        base.more4_layer_keys = user.more4_layer_keys.or(base.more4_layer_keys);
++        base.more5_layer_keys = user.more5_layer_keys.or(base.more5_layer_keys);
+     };
+     let mut media_layer_keys = base.media_layer_keys.unwrap();
+     let mut primary_layer_keys = base.primary_layer_keys.unwrap();
+@@ -131,18 +148,48 @@ fn load_config(width: u16) -> (Config, [FunctionLayer; 2]) {
+                     time: None,
+                     locale: None,
+                     battery: None,
++                    monitor: None,
+                     icon_width: None,
+                     icon_height: None,
++                    type_text: None,
+                 },
+             );
+         }
+     }
+     let media_layer = FunctionLayer::with_config(media_layer_keys);
+     let fkey_layer = FunctionLayer::with_config(primary_layer_keys);
++    // Tercera capa (emojis): se muestra con un botón Action = "EmojiPicker".
++    let emoji_keys = match base.emoji_layer_keys.take() {
++        Some(k) if !k.is_empty() => k,
++        _ => vec![ButtonConfig {
++            icon: None, text: Some("sin emojis".into()), theme: None, time: None,
++            battery: None, monitor: None, locale: None, action: vec![Key::EmojiPicker], stretch: None,
++            icon_width: None, icon_height: None, type_text: None,
++        }],
++    };
++    let emoji_layer = FunctionLayer::with_config(emoji_keys);
++    // Capas 3-6 (páginas extra del programa): botones Action = "Macro1".."Macro4".
++    fn extra_layer(keys: Option<Vec<ButtonConfig>>, back: Key) -> FunctionLayer {
++        let keys = match keys {
++            Some(k) if !k.is_empty() => k,
++            _ => vec![ButtonConfig {
++                icon: None, text: Some("vacío".into()), theme: None, time: None,
++                battery: None, monitor: None, locale: None, action: vec![back], stretch: None,
++                icon_width: None, icon_height: None, type_text: None,
++            }],
++        };
++        FunctionLayer::with_config(keys)
++    }
++    let more1 = extra_layer(base.more_layer_keys.take(), Key::Macro1);
++    let more2 = extra_layer(base.more2_layer_keys.take(), Key::Macro2);
++    let more3 = extra_layer(base.more3_layer_keys.take(), Key::Macro3);
++    let more4 = extra_layer(base.more4_layer_keys.take(), Key::Macro4);
++    // Capa 7: controles de sistema (botón Action = "Macro5"), para que Fn quede siempre en F1-F12.
++    let more5 = extra_layer(base.more5_layer_keys.take(), Key::Macro5);
+     let layers = if base.media_layer_default.unwrap() {
+-        [media_layer, fkey_layer]
++        [media_layer, fkey_layer, emoji_layer, more1, more2, more3, more4, more5]
+     } else {
+-        [fkey_layer, media_layer]
++        [fkey_layer, media_layer, emoji_layer, more1, more2, more3, more4, more5]
+     };
+     let cfg = Config {
+         show_button_outlines: base.show_button_outlines.unwrap(),
+@@ -178,13 +225,13 @@ impl ConfigManager {
+             watch_desc,
+         }
+     }
+-    pub fn load_config(&self, width: u16) -> (Config, [FunctionLayer; 2]) {
++    pub fn load_config(&self, width: u16) -> (Config, [FunctionLayer; 8]) {
+         load_config(width)
+     }
+     pub fn update_config(
+         &mut self,
+         cfg: &mut Config,
+-        layers: &mut [FunctionLayer; 2],
++        layers: &mut [FunctionLayer; 8],
+         width: u16,
+     ) -> bool {
+         if self.watch_desc.is_none() {
+@@ -197,7 +244,7 @@ impl ConfigManager {
+         }
+     }
+     #[cold]
+-    fn handle_events(&mut self, cfg: &mut Config, layers: &mut [FunctionLayer; 2], width: u16, evts: Result<Vec<InotifyEvent>, Errno>) -> bool {
++    fn handle_events(&mut self, cfg: &mut Config, layers: &mut [FunctionLayer; 8], width: u16, evts: Result<Vec<InotifyEvent>, Errno>) -> bool {
+         let mut ret = false;
+         for evt in evts.unwrap() {
+             if Some(evt.wd) != self.watch_desc {
+diff --git a/src/main.rs b/src/main.rs
+index ae3cd92..774a51a 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -94,9 +94,158 @@ enum ButtonImage {
+     Bitmap(ImageSurface),
+     Time(Vec<ChronoItem<'static>>, Locale),
+     Battery(String, BatteryIconMode, BatteryImages),
++    Monitor(MonitorState),
+     Spacer,
+ }
+ 
++#[derive(Clone, Copy, PartialEq)]
++enum MonitorKind {
++    Cpu,   // gráfica de CPU + % + barra de RAM
++    Cores, // una barra vertical por núcleo
++    Disk,  // uso del disco raíz
++}
++
++/// Estado de los medidores: historial de CPU (0..1), RAM, uso por núcleo y del disco.
++struct MonitorState {
++    kind: MonitorKind,
++    cpu: std::collections::VecDeque<f64>,
++    ram: f64,
++    last: (u64, u64), // (total, idle) de /proc/stat
++    cores: Vec<f64>,
++    cores_last: Vec<(u64, u64)>,
++    disk: f64,
++    sampled: Option<std::time::Instant>,
++}
++
++impl MonitorState {
++    const HISTORY: usize = 60;
++    fn new(kind: &str) -> MonitorState {
++        let kind = match kind {
++            "nucleos" | "cores" => MonitorKind::Cores,
++            "disco" | "disk" => MonitorKind::Disk,
++            _ => MonitorKind::Cpu,
++        };
++        let cores_last = read_core_times();
++        let mut m = MonitorState {
++            kind,
++            cpu: std::collections::VecDeque::with_capacity(Self::HISTORY),
++            ram: 0.0,
++            last: read_cpu_times(),
++            cores: vec![0.0; cores_last.len()],
++            cores_last,
++            disk: 0.0,
++            sampled: None,
++        };
++        m.ram = read_ram_usage();
++        m.disk = read_disk_usage();
++        m
++    }
++    /// Toma una muestra si pasó al menos 1 s. Devuelve true si hay datos nuevos.
++    fn sample(&mut self) -> bool {
++        if let Some(t) = self.sampled {
++            if t.elapsed() < std::time::Duration::from_millis(950) {
++                return false;
++            }
++        }
++        self.sampled = Some(std::time::Instant::now());
++        match self.kind {
++            MonitorKind::Disk => {
++                self.disk = read_disk_usage();
++                return true;
++            }
++            MonitorKind::Cores => {
++                let now = read_core_times();
++                self.cores = now
++                    .iter()
++                    .zip(self.cores_last.iter().chain(std::iter::repeat(&(0, 0))))
++                    .map(|(n, l)| {
++                        let (dt, di) = (n.0.saturating_sub(l.0), n.1.saturating_sub(l.1));
++                        if dt > 0 { (1.0 - di as f64 / dt as f64).clamp(0.0, 1.0) } else { 0.0 }
++                    })
++                    .collect();
++                self.cores_last = now;
++                return true;
++            }
++            MonitorKind::Cpu => {}
++        }
++        let now = read_cpu_times();
++        let (dt, di) = (now.0.saturating_sub(self.last.0), now.1.saturating_sub(self.last.1));
++        self.last = now;
++        let usage = if dt > 0 { 1.0 - di as f64 / dt as f64 } else { 0.0 };
++        if self.cpu.len() == Self::HISTORY {
++            self.cpu.pop_front();
++        }
++        self.cpu.push_back(usage.clamp(0.0, 1.0));
++        self.ram = read_ram_usage();
++        self.sampled = Some(std::time::Instant::now());
++        true
++    }
++}
++
++fn read_cpu_times() -> (u64, u64) {
++    let stat = std::fs::read_to_string("/proc/stat").unwrap_or_default();
++    let v: Vec<u64> = stat
++        .lines()
++        .next()
++        .unwrap_or("")
++        .split_whitespace()
++        .skip(1)
++        .filter_map(|x| x.parse().ok())
++        .collect();
++    if v.len() < 5 {
++        return (0, 0);
++    }
++    // idle + iowait
++    (v.iter().sum(), v[3] + v[4])
++}
++
++fn read_core_times() -> Vec<(u64, u64)> {
++    let stat = std::fs::read_to_string("/proc/stat").unwrap_or_default();
++    stat.lines()
++        .filter(|l| l.starts_with("cpu") && l.as_bytes().get(3).map_or(false, |b| b.is_ascii_digit()))
++        .map(|l| {
++            let v: Vec<u64> = l.split_whitespace().skip(1).filter_map(|x| x.parse().ok()).collect();
++            if v.len() < 5 { (0, 0) } else { (v.iter().sum(), v[3] + v[4]) }
++        })
++        .collect()
++}
++
++/// Uso del disco raíz, igual que `df`: usado / (usado + disponible).
++fn read_disk_usage() -> f64 {
++    let mut st: libc::statvfs = unsafe { std::mem::zeroed() };
++    let ok = unsafe { libc::statvfs(b"/\0".as_ptr() as *const c_char, &mut st) } == 0;
++    if !ok || st.f_blocks == 0 {
++        return 0.0;
++    }
++    let used = (st.f_blocks - st.f_bfree) as f64;
++    let avail = st.f_bavail as f64;
++    if used + avail > 0.0 { (used / (used + avail)).clamp(0.0, 1.0) } else { 0.0 }
++}
++
++fn read_ram_usage() -> f64 {
++    let info = std::fs::read_to_string("/proc/meminfo").unwrap_or_default();
++    let field = |name: &str| -> f64 {
++        info.lines()
++            .find(|l| l.starts_with(name))
++            .and_then(|l| l.split_whitespace().nth(1))
++            .and_then(|x| x.parse::<f64>().ok())
++            .unwrap_or(0.0)
++    };
++    let (total, avail) = (field("MemTotal:"), field("MemAvailable:"));
++    if total > 0.0 { (1.0 - avail / total).clamp(0.0, 1.0) } else { 0.0 }
++}
++
++/// Verde -> amarillo -> rojo según la carga.
++fn load_color(x: f64) -> (f64, f64, f64) {
++    if x < 0.5 {
++        (0.40, 0.73, 0.42)
++    } else if x < 0.8 {
++        (1.0, 0.84, 0.31)
++    } else {
++        (0.94, 0.33, 0.31)
++    }
++}
++
+ struct Button {
+     image: ButtonImage,
+     changed: bool,
+@@ -104,6 +253,7 @@ struct Button {
+     action: Vec<Key>,
+     icon_width: f64,
+     icon_height: f64,
++    type_text: Option<String>,
+ }
+ 
+ fn try_load_svg(path: &str) -> Result<ButtonImage> {
+@@ -250,7 +400,8 @@ fn get_battery_state(battery: &str) -> (u32, BatteryState) {
+ 
+ impl Button {
+     fn with_config(cfg: ButtonConfig) -> Button {
+-        if let Some(text) = cfg.text {
++        let type_text = cfg.type_text.clone();
++        let mut b = if let Some(text) = cfg.text {
+             Button::new_text(text, cfg.action)
+         } else if let Some(icon) = cfg.icon {
+             Button::new_icon(
+@@ -262,6 +413,8 @@ impl Button {
+             )
+         } else if let Some(time) = cfg.time {
+             Button::new_time(cfg.action, &time, cfg.locale.as_deref())
++        } else if let Some(kind) = &cfg.monitor {
++            Button::new_monitor(cfg.action, kind)
+         } else if let Some(battery_mode) = cfg.battery {
+             if let Some(battery) = find_battery_device() {
+                 Button::new_battery(cfg.action, battery, battery_mode, cfg.theme)
+@@ -270,10 +423,13 @@ impl Button {
+             }
+         } else {
+             Button::new_spacer()
+-        }
++        };
++        b.type_text = type_text;
++        b
+     }
+     fn new_spacer() -> Button {
+         Button {
++            type_text: None,
+             action: vec![],
+             active: false,
+             changed: false,
+@@ -284,6 +440,7 @@ impl Button {
+     }
+     fn new_text(text: String, action: Vec<Key>) -> Button {
+         Button {
++            type_text: None,
+             action,
+             active: false,
+             changed: false,
+@@ -302,6 +459,7 @@ impl Button {
+         let image =
+             try_load_image(path, theme, icon_width, icon_height).expect("failed to load icon");
+         Button {
++            type_text: None,
+             action,
+             image,
+             icon_width: icon_width as f64,
+@@ -318,6 +476,17 @@ impl Button {
+         }
+         panic!("failed to load icon");
+     }
++    fn new_monitor(action: Vec<Key>, kind: &str) -> Button {
++        Button {
++            type_text: None,
++            action,
++            active: false,
++            changed: false,
++            image: ButtonImage::Monitor(MonitorState::new(kind)),
++            icon_width: 0.0,
++            icon_height: 0.0,
++        }
++    }
+     fn new_battery(
+         action: Vec<Key>,
+         battery: String,
+@@ -347,6 +516,7 @@ impl Button {
+             _ => panic!("invalid battery mode, accepted modes: icon, percentage, both"),
+         };
+         Button {
++            type_text: None,
+             action,
+             active: false,
+             changed: false,
+@@ -382,6 +552,7 @@ impl Button {
+             .and_then(|l| Locale::try_from(l).ok())
+             .unwrap_or(Locale::POSIX);
+         Button {
++            type_text: None,
+             action,
+             active: false,
+             changed: false,
+@@ -392,6 +563,7 @@ impl Button {
+     }
+     fn needs_faster_refresh(&self) -> bool {
+         match &self.image {
++            ButtonImage::Monitor(_) => true,
+             ButtonImage::Time(items, _) => items.iter().any(|item| {
+                 use chrono::format::{Item, Numeric};
+                 match item {
+@@ -450,6 +622,112 @@ impl Button {
+                 );
+                 c.show_text(&formatted_time).unwrap();
+             }
++            ButtonImage::Monitor(m) if m.kind == MonitorKind::Cores => {
++                // Una barra vertical por núcleo; altura = uso, color = carga.
++                let pad = 10.0;
++                let (x0, w) = (button_left_edge + pad, button_width as f64 - 2.0 * pad);
++                let (y0, h) = (y_shift + 8.0, height as f64 - 16.0);
++                let n = m.cores.len().max(1) as f64;
++                let gap = 5.0;
++                let bw = (w - gap * (n - 1.0)) / n;
++                c.save().unwrap();
++                for (i, v) in m.cores.iter().enumerate() {
++                    let x = x0 + i as f64 * (bw + gap);
++                    c.set_source_rgba(1.0, 1.0, 1.0, 0.10);
++                    c.rectangle(x, y0, bw, h);
++                    c.fill().unwrap();
++                    let (r, g, b) = load_color(*v);
++                    c.set_source_rgb(r, g, b);
++                    let bh = (h * v).max(2.0);
++                    c.rectangle(x, y0 + h - bh, bw, bh);
++                    c.fill().unwrap();
++                }
++                c.restore().unwrap();
++            }
++            ButtonImage::Monitor(m) if m.kind == MonitorKind::Disk => {
++                // Ícono de disco + barra de llenado + porcentaje.
++                let pad = 10.0;
++                let (x0, w) = (button_left_edge + pad, button_width as f64 - 2.0 * pad);
++                let mid = y_shift + height as f64 / 2.0;
++                let (r, g, b) = load_color(m.disk);
++                c.save().unwrap();
++                // disco (cilindro simple)
++                let (dx, dw, dh) = (x0, 26.0, 30.0);
++                c.set_source_rgb(0.69, 0.75, 0.77);
++                c.rectangle(dx, mid - dh / 2.0, dw, dh);
++                c.fill().unwrap();
++                c.set_source_rgb(r, g, b);
++                c.arc(dx + dw / 2.0, mid + 6.0, 4.0, 0.0, 2.0 * std::f64::consts::PI);
++                c.fill().unwrap();
++                // barra
++                let bx = dx + dw + 8.0;
++                let txt = format!("{:.0}%", m.disk * 100.0);
++                let e = c.text_extents(&txt).unwrap();
++                let bwid = (w - (bx - x0) - e.width() - 8.0).max(10.0);
++                c.set_source_rgba(1.0, 1.0, 1.0, 0.15);
++                c.rectangle(bx, mid - 6.0, bwid, 12.0);
++                c.fill().unwrap();
++                c.set_source_rgb(r, g, b);
++                c.rectangle(bx, mid - 6.0, bwid * m.disk.max(0.02), 12.0);
++                c.fill().unwrap();
++                c.move_to(bx + bwid + 8.0, (mid + e.height() / 2.0).round());
++                c.show_text(&txt).unwrap();
++                c.restore().unwrap();
++            }
++            ButtonImage::Monitor(m) => {
++                // Gráfica de CPU (área), porcentaje actual y barra de RAM abajo.
++                let pad = 8.0;
++                let (x0, w) = (button_left_edge + pad, button_width as f64 - 2.0 * pad);
++                let (y0, h) = (y_shift + 6.0, height as f64 - 12.0);
++                let ram_h = 5.0;
++                let graph_h = h - ram_h - 4.0;
++                let text_w = (w * 0.34).min(70.0);
++                let gw = w - text_w - 6.0;
++                let cur = m.cpu.back().copied().unwrap_or(0.0);
++                let (r, g, b) = load_color(cur);
++                c.save().unwrap();
++                // fondo de la gráfica
++                c.set_source_rgba(1.0, 1.0, 1.0, 0.08);
++                c.rectangle(x0, y0, gw, graph_h);
++                c.fill().unwrap();
++                let n = MonitorState::HISTORY;
++                let step = gw / (n - 1) as f64;
++                let start = n - m.cpu.len();
++                if !m.cpu.is_empty() {
++                    c.move_to(x0 + start as f64 * step, y0 + graph_h);
++                    for (i, v) in m.cpu.iter().enumerate() {
++                        c.line_to(x0 + (start + i) as f64 * step, y0 + graph_h * (1.0 - v));
++                    }
++                    c.line_to(x0 + (n - 1) as f64 * step, y0 + graph_h);
++                    c.close_path();
++                    c.set_source_rgba(r, g, b, 0.45);
++                    c.fill_preserve().unwrap();
++                    c.new_path();
++                    for (i, v) in m.cpu.iter().enumerate() {
++                        c.line_to(x0 + (start + i) as f64 * step, y0 + graph_h * (1.0 - v));
++                    }
++                    c.set_source_rgb(r, g, b);
++                    c.set_line_width(2.0);
++                    c.stroke().unwrap();
++                }
++                // RAM
++                c.set_source_rgba(1.0, 1.0, 1.0, 0.15);
++                c.rectangle(x0, y0 + h - ram_h, gw, ram_h);
++                c.fill().unwrap();
++                c.set_source_rgb(0.31, 0.76, 0.97);
++                c.rectangle(x0, y0 + h - ram_h, gw * m.ram, ram_h);
++                c.fill().unwrap();
++                // porcentaje
++                let txt = format!("{:.0}%", cur * 100.0);
++                let e = c.text_extents(&txt).unwrap();
++                c.set_source_rgb(r, g, b);
++                c.move_to(
++                    x0 + gw + 6.0 + (text_w - e.width()) / 2.0,
++                    y_shift + (height as f64 / 2.0 + e.height() / 2.0).round(),
++                );
++                c.show_text(&txt).unwrap();
++                c.restore().unwrap();
++            }
+             ButtonImage::Battery(battery, battery_mode, icons) => {
+                 let (capacity, state) = get_battery_state(battery);
+                 let icon = if battery_mode.should_draw_icon() {
+@@ -520,7 +798,47 @@ impl Button {
+             self.active = active;
+             self.changed = true;
+ 
+-            toggle_keys(uinput, &self.action, active as i32);
++            if let Some(text) = &self.type_text {
++                // Botón de emoji/texto: (atajo opcional y luego) escribe el texto al tocarlo.
++                if active {
++                    if !self.action.is_empty() {
++                        tap_keys(uinput, &self.action);
++                        std::thread::sleep(std::time::Duration::from_millis(60));
++                    }
++                    type_unicode(uinput, text);
++                }
++            } else if !self.is_layer_toggle() {
++                // Botón interruptor de capa (Action = "Fn" o "EmojiPicker"): no envía teclas.
++                toggle_keys(uinput, &self.action, active as i32);
++            }
++        }
++    }
++    fn is_layer_toggle(&self) -> bool {
++        self.layer_toggle_target().is_some()
++    }
++    /// Capa con la que se intercambia la capa visible:
++    /// "Fn" -> 1 (controles), "EmojiPicker" -> 2 (emojis), "Macro1".."Macro4" -> 3..6 (páginas extra).
++    fn layer_toggle_target(&self) -> Option<usize> {
++        if self.type_text.is_some() || self.action.len() != 1 {
++            return None;
++        }
++        let k = self.action[0] as u32;
++        if k == Key::Fn as u32 {
++            Some(1)
++        } else if k == Key::EmojiPicker as u32 {
++            Some(2)
++        } else if k == Key::Macro1 as u32 {
++            Some(3)
++        } else if k == Key::Macro2 as u32 {
++            Some(4)
++        } else if k == Key::Macro3 as u32 {
++            Some(5)
++        } else if k == Key::Macro4 as u32 {
++            Some(6)
++        } else if k == Key::Macro5 as u32 {
++            Some(7)
++        } else {
++            None
+         }
+     }
+     fn set_background_color(&self, c: &Context, color: f64) {
+@@ -793,6 +1111,37 @@ where
+         .unwrap();
+ }
+ 
++fn tap_keys<F>(uinput: &mut UInputHandle<F>, codes: &Vec<Key>)
++where
++    F: AsRawFd,
++{
++    toggle_keys(uinput, codes, 1);
++    toggle_keys(uinput, codes, 0);
++    std::thread::sleep(std::time::Duration::from_millis(4));
++}
++/// Escribe cualquier texto con el método Unicode de IBus/GTK: Ctrl+Shift+U, código hex, espacio.
++fn type_unicode<F>(uinput: &mut UInputHandle<F>, text: &str)
++where
++    F: AsRawFd,
++{
++    const HEX: [Key; 16] = [
++        Key::Num0, Key::Num1, Key::Num2, Key::Num3, Key::Num4, Key::Num5, Key::Num6, Key::Num7,
++        Key::Num8, Key::Num9, Key::A, Key::B, Key::C, Key::D, Key::E, Key::F,
++    ];
++    for ch in text.chars() {
++        if ch == '\n' {
++            tap_keys(uinput, &vec![Key::Enter]);
++            continue;
++        }
++        tap_keys(uinput, &vec![Key::LeftCtrl, Key::LeftShift, Key::U]);
++        for d in format!("{:x}", ch as u32).chars() {
++            if let Some(v) = d.to_digit(16) {
++                tap_keys(uinput, &vec![HEX[v as usize]]);
++            }
++        }
++        tap_keys(uinput, &vec![Key::Space]);
++    }
++}
+ fn toggle_keys<F>(uinput: &mut UInputHandle<F>, codes: &Vec<Key>, value: i32)
+ where
+     F: AsRawFd,
+@@ -946,6 +1295,13 @@ fn real_main(drm: &mut DrmBackend) {
+             needs_complete_redraw = true;
+             last_redraw_ts = current_ts;
+         }
++        for button in &mut layers[active_layer].buttons {
++            if let ButtonImage::Monitor(m) = &mut button.1.image {
++                if m.sample() {
++                    button.1.changed = true;
++                }
++            }
++        }
+         if layers[active_layer].displays_battery {
+             for button in &mut layers[active_layer].buttons {
+                 if let ButtonImage::Battery(_, _, _) = button.1.image {
+@@ -991,7 +1347,8 @@ fn real_main(drm: &mut DrmBackend) {
+             match event {
+                 Event::Device(DeviceEvent::Added(evt)) => {
+                     let dev = evt.device();
+-                    if dev.name().contains(" Touch Bar") {
++                    if dev.name().contains(" Touch Bar")
++                        || dev.name().contains("iBridge Touchpad") {
+                         digitizer = Some(dev);
+                     }
+                 }
+@@ -1046,7 +1403,18 @@ fn real_main(drm: &mut DrmBackend) {
+                                 continue;
+                             }
+                             let (layer, btn) = *touches.get(&up.seat_slot()).unwrap();
++                            let was_active = layers[layer].buttons[btn].1.active;
+                             layers[layer].buttons[btn].1.set_active(&mut uinput, false);
++                            // Interruptor de capa: al soltar el dedo sobre él, alternar
++                            // entre la capa por defecto y la de Fn (igual que doble Fn).
++                            if let (true, Some(target)) =
++                                (was_active, layers[layer].buttons[btn].1.layer_toggle_target())
++                            {
++                                layers.swap(0, target);
++                                touches.clear();
++                                active_layer = 0;
++                                needs_complete_redraw = true;
++                            }
+                         }
+                         _ => {}
+                     }

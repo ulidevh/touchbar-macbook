@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Atajos ocultos para la Touch Bar (Ctrl+Shift+Alt + tecla). Generado por
+     ~/src/touchbar-extras/libreoffice-atajos.xcd ; instalado en
+     /usr/lib/libreoffice/share/registry/touchbar.xcd. Borrar ese archivo los quita. -->
+<oor:data xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:oor="http://openoffice.org/2001/registry">
+  <dependency file="main"/>
+  <oor:component-data oor:package="org.openoffice.Office" oor:name="Accelerators">
+   <node oor:name="PrimaryKeys">
+    <node oor:name="Global">
+      <node oor:name="A_SHIFT_MOD1_MOD2" oor:op="replace">
+        <!-- color de letra -->
+        <prop oor:name="Command"><value xml:lang="en-US">.uno:FontColor</value></prop>
+      </node>
+      <node oor:name="H_SHIFT_MOD1_MOD2" oor:op="replace">
+        <!-- resaltado -->
+        <prop oor:name="Command"><value xml:lang="en-US">.uno:CharBackColor</value></prop>
+      </node>
+      <node oor:name="T_SHIFT_MOD1_MOD2" oor:op="replace">
+        <!-- tachado -->
+        <prop oor:name="Command"><value xml:lang="en-US">.uno:Strikeout</value></prop>
+      </node>
+      <node oor:name="I_SHIFT_MOD1_MOD2" oor:op="replace">
+        <!-- aumentar sangría -->
+        <prop oor:name="Command"><value xml:lang="en-US">.uno:IncrementIndent</value></prop>
+      </node>
+      <node oor:name="D_SHIFT_MOD1_MOD2" oor:op="replace">
+        <!-- reducir sangría -->
+        <prop oor:name="Command"><value xml:lang="en-US">.uno:DecrementIndent</value></prop>
+      </node>
+      <node oor:name="1_SHIFT_MOD1_MOD2" oor:op="replace">
+        <!-- interlineado sencillo -->
+        <prop oor:name="Command"><value xml:lang="en-US">.uno:SpacePara1</value></prop>
+      </node>
+      <node oor:name="5_SHIFT_MOD1_MOD2" oor:op="replace">
+        <!-- interlineado 1.5 -->
+        <prop oor:name="Command"><value xml:lang="en-US">.uno:SpacePara15</value></prop>
+      </node>
+      <node oor:name="2_SHIFT_MOD1_MOD2" oor:op="replace">
+        <!-- interlineado doble -->
+        <prop oor:name="Command"><value xml:lang="en-US">.uno:SpacePara2</value></prop>
+      </node>
+      <node oor:name="F_SHIFT_MOD1_MOD2" oor:op="replace">
+        <!-- insertar imagen -->
+        <prop oor:name="Command"><value xml:lang="en-US">.uno:InsertGraphic</value></prop>
+      </node>
+      <node oor:name="C_SHIFT_MOD1_MOD2" oor:op="replace">
+        <!-- caracteres especiales -->
+        <prop oor:name="Command"><value xml:lang="en-US">.uno:InsertSymbol</value></prop>
+      </node>
+      <node oor:name="E_SHIFT_MOD1_MOD2" oor:op="replace">
+        <!-- exportar a PDF -->
+        <prop oor:name="Command"><value xml:lang="en-US">.uno:ExportDirectToPDF</value></prop>
+      </node>
+      <node oor:name="W_SHIFT_MOD1_MOD2" oor:op="replace">
+        <!-- contar palabras -->
+        <prop oor:name="Command"><value xml:lang="en-US">.uno:WordCountDialog</value></prop>
+      </node>
+      <node oor:name="B_SHIFT_MOD1_MOD2" oor:op="replace">
+        <!-- vista web -->
+        <prop oor:name="Command"><value xml:lang="en-US">.uno:BrowseView</value></prop>
+      </node>
+      <node oor:name="L_SHIFT_MOD1_MOD2" oor:op="replace">
+        <!-- vista de impresión -->
+        <prop oor:name="Command"><value xml:lang="en-US">.uno:PrintLayout</value></prop>
+      </node>
+    </node>
+   </node>
+  </oor:component-data>
+</oor:data>

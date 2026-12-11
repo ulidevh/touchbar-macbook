@@ -1,0 +1,938 @@
+# Genera /etc/tiny-dfr/layouts.toml (botones de la Touch Bar por programa).
+# 
+# Uso:  python3 generar-layouts.py SALIDA.toml
+# Luego: sudo install -m644 SALIDA.toml /etc/tiny-dfr/layouts.toml  (se aplica solo)
+# 
+# Cómo funciona la barra (tiny-dfr con parches propios):
+#   - En un programa con regla: sus botones + [ventanas ◧ ◨ ⬆ ⬇ _] + [⋯ más] + [emoji] + [controles].
+#       [⋯ más]     (Action "Macro1")      -> página con más herramientas del programa, con [x].
+#       [controles] (Action "Fn")         -> botones de sistema, con [x] para regresar.
+#       [emoji]     (Action "EmojiPicker") -> barra de emojis, con [x] para regresar.
+#   - En cualquier otra ventana: los botones de sistema + [emoji]; Fn = F1-F12.
+#   - Botón con Type = "😀": escribe ese texto (Ctrl+Shift+U + código, vía IBus);
+#     si además tiene Action, primero hace ese atajo. "
+# " en Type = Enter.
+# Íconos: /usr/share/tiny-dfr/*.svg y propios en /etc/tiny-dfr/ (*.svg, emoji_*.png).
+# Si falta un ícono, tiny-dfr se cae: el script se niega a generar en ese caso.
+
+# GENERADO por ~/src/touchbar-extras/generar-layouts.py; edita ese script.
+
+[base]
+MediaLayerDefault = true
+
+MediaLayerKeys = [
+    { Icon = "brightness_low", Action = "BrightnessDown" },
+    { Icon = "brightness_high", Action = "BrightnessUp" },
+    { Icon = "play_pause", Action = "PlayPause" },
+    { Icon = "volume_off", Action = "Mute" },
+    { Icon = "volume_down", Action = "VolumeDown" },
+    { Icon = "volume_up", Action = "VolumeUp" },
+    { Monitor = "cpu", Action = ["LeftMeta", "LeftAlt", "M"], Stretch = 3 },
+    { Monitor = "nucleos", Action = ["LeftMeta", "LeftAlt", "M"], Stretch = 2 },
+    { Monitor = "disco", Action = ["LeftMeta", "LeftAlt", "D"], Stretch = 2 },
+    { Icon = "terminal", Action = ["LeftCtrl", "LeftAlt", "T"] },
+    { Icon = "mas", Action = "Macro1" },
+    { Icon = "emoji_1f600", Action = "EmojiPicker" },
+]
+
+MoreLayerKeys = [
+    { Icon = "cerrar", Action = "Macro1" },
+    { Icon = "captura", Action = "Print" },
+    { Icon = "mic_off", Action = "MicMute" },
+    { Icon = "search", Action = "Search" },
+    { Icon = "fast_rewind", Action = "PreviousSong" },
+    { Icon = "fast_forward", Action = "NextSong" },
+    { Icon = "archivos", Action = "File" },
+    { Icon = "calculadora", Action = "Calc" },
+]
+
+EmojiLayerKeys = [
+    { Icon = "cerrar", Action = "EmojiPicker" },
+    { Icon = "emoji_1f600", Type = "😀" },
+    { Icon = "emoji_1f602", Type = "😂" },
+    { Icon = "emoji_1f60d", Type = "😍" },
+    { Icon = "emoji_1f60a", Type = "😊" },
+    { Icon = "emoji_1f609", Type = "😉" },
+    { Icon = "emoji_1f622", Type = "😢" },
+    { Icon = "emoji_1f60e", Type = "😎" },
+    { Icon = "emoji_1f914", Type = "🤔" },
+    { Icon = "emoji_1f44d", Type = "👍" },
+    { Icon = "emoji_1f44f", Type = "👏" },
+    { Icon = "emoji_1f64f", Type = "🙏" },
+    { Icon = "emoji_2764", Type = "❤️" },
+    { Icon = "emoji_1f525", Type = "🔥" },
+    { Icon = "emoji_1f389", Type = "🎉" },
+    { Icon = "emoji_2705", Type = "✅" },
+    { Icon = "emoji_1f4af", Type = "💯" },
+]
+
+
+[[rule]]
+layout = "video"
+class = "(?i)firefox"
+title = "(?i)youtube"
+
+
+[[rule]]
+layout = "video"
+class = "(?i)totem|showtime|vlc|mpv"
+
+
+[[rule]]
+layout = "navegador"
+class = "(?i)firefox|chrom|brave"
+
+
+[[rule]]
+layout = "archivos"
+class = "(?i)nautilus"
+
+
+[[rule]]
+layout = "writer"
+class = "(?i)libreoffice|soffice"
+title = "(?i)writer"
+
+
+[[rule]]
+layout = "calc"
+class = "(?i)libreoffice|soffice"
+title = "(?i)calc"
+
+
+[[rule]]
+layout = "impress"
+class = "(?i)libreoffice|soffice"
+title = "(?i)impress"
+
+
+[[rule]]
+layout = "texto"
+class = "(?i)texteditor|gedit"
+
+
+[[rule]]
+layout = "pdf"
+class = "(?i)evince|papers"
+
+
+[[rule]]
+layout = "imagenes"
+class = "(?i)loupe|eog|shotwell"
+
+
+[[rule]]
+layout = "musica"
+class = "(?i)gnome\\.music|rhythmbox|lollypop"
+
+
+[[rule]]
+layout = "terminal"
+class = "(?i)gnome\\.terminal|ptyxis|console"
+
+
+[[rule]]
+layout = "codium"
+class = "(?i)codium|code-oss|^code$"
+
+
+[[rule]]
+layout = "correo"
+class = "(?i)evolution"
+
+
+[[rule]]
+layout = "calendario"
+class = "(?i)gnome\\.calendar"
+
+
+[[rule]]
+layout = "generica"
+class = "."
+
+
+[layout.navegador]
+MediaLayerKeys = [
+    { Icon = "atras", Action = ["LeftAlt", "Left"] },
+    { Icon = "adelante", Action = ["LeftAlt", "Right"] },
+    { Icon = "recargar", Action = ["LeftCtrl", "R"] },
+    { Icon = "url", Action = ["LeftCtrl", "L"] },
+    { Icon = "buscar_web", Action = ["LeftCtrl", "K"] },
+    { Icon = "nueva_pestana", Action = ["LeftCtrl", "T"] },
+    { Stretch = 7 },
+    { Icon = "mas", Action = "Macro1" },
+    { Icon = "emoji_1f600", Action = "EmojiPicker" },
+    { Icon = "controles", Action = "Macro5" },
+]
+More5LayerKeys = [
+    { Icon = "cerrar", Action = "Macro5" },
+    { Icon = "captura", Action = "Print" },
+    { Icon = "brightness_low", Action = "BrightnessDown" },
+    { Icon = "brightness_high", Action = "BrightnessUp" },
+    { Icon = "mic_off", Action = "MicMute" },
+    { Icon = "search", Action = "Search" },
+    { Icon = "fast_rewind", Action = "PreviousSong" },
+    { Icon = "play_pause", Action = "PlayPause" },
+    { Icon = "fast_forward", Action = "NextSong" },
+    { Icon = "volume_off", Action = "Mute" },
+    { Icon = "volume_down", Action = "VolumeDown" },
+    { Icon = "volume_up", Action = "VolumeUp" },
+    { Icon = "terminal", Action = ["LeftCtrl", "LeftAlt", "T"] },
+    { Icon = "archivos", Action = "File" },
+    { Icon = "calculadora", Action = "Calc" },
+]
+MoreLayerKeys = [
+    { Icon = "cerrar", Action = "Macro1" },
+    { Icon = "duckduckgo", Action = ["LeftCtrl", "L"], Type = "duckduckgo.com\n" },
+    { Icon = "cerrar_pestana", Action = ["LeftCtrl", "W"] },
+    { Icon = "reabrir", Action = ["LeftCtrl", "LeftShift", "T"] },
+    { Icon = "pestana_ant", Action = ["LeftCtrl", "PageUp"] },
+    { Icon = "pestana_sig", Action = ["LeftCtrl", "PageDown"] },
+    { Icon = "search", Action = ["LeftCtrl", "F"] },
+    { Icon = "marcador", Action = ["LeftCtrl", "D"] },
+    { Icon = "historial", Action = ["LeftCtrl", "H"] },
+    { Icon = "descargas", Action = ["LeftCtrl", "LeftShift", "Y"] },
+    { Icon = "privado", Action = ["LeftCtrl", "LeftShift", "P"] },
+    { Icon = "nueva_ventana", Action = ["LeftCtrl", "N"] },
+    { Icon = "zoom_menos", Action = ["LeftCtrl", "KpMinus"] },
+    { Icon = "zoom_mas", Action = ["LeftCtrl", "KpPlus"] },
+    { Icon = "pantalla_completa", Action = "F11" },
+]
+
+
+[layout.video]
+MediaLayerKeys = [
+    { Icon = "atras", Action = "Left" },
+    { Icon = "play_pause", Action = "PlayPause" },
+    { Icon = "adelante", Action = "Right" },
+    { Icon = "pantalla_completa", Action = "F" },
+    { Stretch = 9 },
+    { Icon = "mas", Action = "Macro1" },
+    { Icon = "emoji_1f600", Action = "EmojiPicker" },
+    { Icon = "controles", Action = "Macro5" },
+]
+More5LayerKeys = [
+    { Icon = "cerrar", Action = "Macro5" },
+    { Icon = "captura", Action = "Print" },
+    { Icon = "brightness_low", Action = "BrightnessDown" },
+    { Icon = "brightness_high", Action = "BrightnessUp" },
+    { Icon = "mic_off", Action = "MicMute" },
+    { Icon = "search", Action = "Search" },
+    { Icon = "fast_rewind", Action = "PreviousSong" },
+    { Icon = "play_pause", Action = "PlayPause" },
+    { Icon = "fast_forward", Action = "NextSong" },
+    { Icon = "volume_off", Action = "Mute" },
+    { Icon = "volume_down", Action = "VolumeDown" },
+    { Icon = "volume_up", Action = "VolumeUp" },
+    { Icon = "terminal", Action = ["LeftCtrl", "LeftAlt", "T"] },
+    { Icon = "archivos", Action = "File" },
+    { Icon = "calculadora", Action = "Calc" },
+]
+MoreLayerKeys = [
+    { Icon = "cerrar", Action = "Macro1" },
+    { Icon = "subtitulos", Action = "C" },
+    { Icon = "velocidad_menos", Action = ["LeftShift", "Comma"] },
+    { Icon = "velocidad_mas", Action = ["LeftShift", "Dot"] },
+    { Icon = "volume_off", Action = "M" },
+    { Icon = "fast_forward", Action = ["LeftShift", "N"] },
+    { Icon = "primera", Action = "Num0" },
+]
+
+
+[layout.archivos]
+MediaLayerKeys = [
+    { Icon = "atras", Action = ["LeftAlt", "Left"] },
+    { Icon = "adelante", Action = ["LeftAlt", "Right"] },
+    { Icon = "arriba", Action = ["LeftAlt", "Up"] },
+    { Icon = "carpeta_nueva", Action = ["LeftCtrl", "LeftShift", "N"] },
+    { Icon = "search", Action = ["LeftCtrl", "F"] },
+    { Icon = "eliminar", Action = "Delete" },
+    { Stretch = 7 },
+    { Icon = "mas", Action = "Macro1" },
+    { Icon = "emoji_1f600", Action = "EmojiPicker" },
+    { Icon = "controles", Action = "Macro5" },
+]
+More5LayerKeys = [
+    { Icon = "cerrar", Action = "Macro5" },
+    { Icon = "captura", Action = "Print" },
+    { Icon = "brightness_low", Action = "BrightnessDown" },
+    { Icon = "brightness_high", Action = "BrightnessUp" },
+    { Icon = "mic_off", Action = "MicMute" },
+    { Icon = "search", Action = "Search" },
+    { Icon = "fast_rewind", Action = "PreviousSong" },
+    { Icon = "play_pause", Action = "PlayPause" },
+    { Icon = "fast_forward", Action = "NextSong" },
+    { Icon = "volume_off", Action = "Mute" },
+    { Icon = "volume_down", Action = "VolumeDown" },
+    { Icon = "volume_up", Action = "VolumeUp" },
+    { Icon = "terminal", Action = ["LeftCtrl", "LeftAlt", "T"] },
+    { Icon = "archivos", Action = "File" },
+    { Icon = "calculadora", Action = "Calc" },
+]
+MoreLayerKeys = [
+    { Icon = "cerrar", Action = "Macro1" },
+    { Icon = "renombrar", Action = "F2" },
+    { Icon = "ocultos", Action = ["LeftCtrl", "H"] },
+    { Icon = "vista_lista", Action = ["LeftCtrl", "Num1"] },
+    { Icon = "vista_cuadricula", Action = ["LeftCtrl", "Num2"] },
+    { Icon = "propiedades", Action = ["LeftCtrl", "I"] },
+    { Icon = "nueva_pestana", Action = ["LeftCtrl", "T"] },
+    { Icon = "nueva_ventana", Action = ["LeftCtrl", "N"] },
+    { Icon = "archivos", Action = ["LeftAlt", "Home"] },
+    { Icon = "zoom_menos", Action = ["LeftCtrl", "KpMinus"] },
+    { Icon = "zoom_mas", Action = ["LeftCtrl", "KpPlus"] },
+]
+
+
+[layout.writer]
+MediaLayerKeys = [
+    { Icon = "negrita", Action = ["LeftCtrl", "N"] },
+    { Icon = "cursiva", Action = ["LeftCtrl", "K"] },
+    { Icon = "subrayado", Action = ["LeftCtrl", "S"] },
+    { Icon = "deshacer", Action = ["LeftCtrl", "Z"] },
+    { Icon = "rehacer", Action = ["LeftCtrl", "Y"] },
+    { Stretch = 5 },
+    { Icon = "tab_formato", Action = "Macro1" },
+    { Icon = "tab_parrafo", Action = "Macro2" },
+    { Icon = "tab_insertar", Action = "Macro3" },
+    { Icon = "tab_documento", Action = "Macro4" },
+    { Icon = "emoji_1f600", Action = "EmojiPicker" },
+    { Icon = "controles", Action = "Macro5" },
+]
+More5LayerKeys = [
+    { Icon = "cerrar", Action = "Macro5" },
+    { Icon = "captura", Action = "Print" },
+    { Icon = "brightness_low", Action = "BrightnessDown" },
+    { Icon = "brightness_high", Action = "BrightnessUp" },
+    { Icon = "mic_off", Action = "MicMute" },
+    { Icon = "search", Action = "Search" },
+    { Icon = "fast_rewind", Action = "PreviousSong" },
+    { Icon = "play_pause", Action = "PlayPause" },
+    { Icon = "fast_forward", Action = "NextSong" },
+    { Icon = "volume_off", Action = "Mute" },
+    { Icon = "volume_down", Action = "VolumeDown" },
+    { Icon = "volume_up", Action = "VolumeUp" },
+    { Icon = "terminal", Action = ["LeftCtrl", "LeftAlt", "T"] },
+    { Icon = "archivos", Action = "File" },
+    { Icon = "calculadora", Action = "Calc" },
+]
+MoreLayerKeys = [
+    { Icon = "cerrar", Action = "Macro1" },
+    { Icon = "negrita", Action = ["LeftCtrl", "N"] },
+    { Icon = "cursiva", Action = ["LeftCtrl", "K"] },
+    { Icon = "subrayado", Action = ["LeftCtrl", "S"] },
+    { Icon = "agrandar", Action = ["LeftCtrl", "RightBrace"] },
+    { Icon = "achicar", Action = ["LeftCtrl", "LeftBrace"] },
+    { Icon = "color_letra", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "A"] },
+    { Icon = "resaltado", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "H"] },
+    { Icon = "tachado", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "T"] },
+    { Icon = "superindice", Action = ["LeftCtrl", "LeftShift", "P"] },
+    { Icon = "subindice", Action = ["LeftCtrl", "LeftShift", "B"] },
+    { Icon = "borrar_formato", Action = ["LeftCtrl", "M"] },
+    { Icon = "estilos", Action = "F11" },
+]
+More2LayerKeys = [
+    { Icon = "cerrar", Action = "Macro2" },
+    { Icon = "alinear_izq", Action = ["LeftCtrl", "L"] },
+    { Icon = "alinear_centro", Action = ["LeftCtrl", "T"] },
+    { Icon = "alinear_der", Action = ["LeftCtrl", "R"] },
+    { Icon = "justificar", Action = ["LeftCtrl", "J"] },
+    { Icon = "vinetas", Action = ["LeftShift", "F12"] },
+    { Icon = "numeracion", Action = "F12" },
+    { Icon = "sangria_menos", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "D"] },
+    { Icon = "sangria_mas", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "I"] },
+    { Icon = "interlineado", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "Num1"] },
+    { Icon = "interlineado_15", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "Num5"] },
+    { Icon = "interlineado_2", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "Num2"] },
+    { Icon = "titulo1", Action = ["LeftCtrl", "Num1"] },
+    { Icon = "titulo2", Action = ["LeftCtrl", "Num2"] },
+    { Icon = "parrafo_cuerpo", Action = ["LeftCtrl", "Num0"] },
+]
+More3LayerKeys = [
+    { Icon = "cerrar", Action = "Macro3" },
+    { Icon = "imagen", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "F"] },
+    { Icon = "tabla_color", Action = ["LeftCtrl", "F12"] },
+    { Icon = "comentario", Action = ["LeftCtrl", "LeftAlt", "C"] },
+    { Icon = "hipervinculo", Action = ["LeftCtrl", "LeftAlt", "K"] },
+    { Icon = "simbolo", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "C"] },
+    { Icon = "salto_pagina", Action = ["LeftCtrl", "Enter"] },
+]
+More4LayerKeys = [
+    { Icon = "cerrar", Action = "Macro4" },
+    { Icon = "guardar", Action = ["LeftCtrl", "G"] },
+    { Icon = "pdf", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "E"] },
+    { Icon = "imprimir", Action = ["LeftCtrl", "P"] },
+    { Icon = "contar", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "W"] },
+    { Icon = "ortografia_color", Action = "F7" },
+    { Icon = "reemplazar", Action = ["LeftCtrl", "H"] },
+    { Icon = "vista_impresion", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "L"] },
+    { Icon = "vista_web", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "B"] },
+]
+
+
+[layout.calc]
+MediaLayerKeys = [
+    { Icon = "moneda", Action = ["LeftCtrl", "LeftShift", "Num4"] },
+    { Icon = "porcentaje", Action = ["LeftCtrl", "LeftShift", "Num5"] },
+    { Icon = "formato_celdas", Action = ["LeftCtrl", "Num1"] },
+    { Icon = "autofiltro", Action = ["LeftCtrl", "LeftShift", "L"] },
+    { Icon = "fecha", Action = ["LeftCtrl", "Semicolon"] },
+    { Icon = "deshacer", Action = ["LeftCtrl", "Z"] },
+    { Icon = "rehacer", Action = ["LeftCtrl", "Y"] },
+    { Stretch = 3 },
+    { Icon = "tab_formato", Action = "Macro1" },
+    { Icon = "tab_alinear", Action = "Macro2" },
+    { Icon = "tab_insertar", Action = "Macro3" },
+    { Icon = "tab_documento", Action = "Macro4" },
+    { Icon = "emoji_1f600", Action = "EmojiPicker" },
+    { Icon = "controles", Action = "Macro5" },
+]
+More5LayerKeys = [
+    { Icon = "cerrar", Action = "Macro5" },
+    { Icon = "captura", Action = "Print" },
+    { Icon = "brightness_low", Action = "BrightnessDown" },
+    { Icon = "brightness_high", Action = "BrightnessUp" },
+    { Icon = "mic_off", Action = "MicMute" },
+    { Icon = "search", Action = "Search" },
+    { Icon = "fast_rewind", Action = "PreviousSong" },
+    { Icon = "play_pause", Action = "PlayPause" },
+    { Icon = "fast_forward", Action = "NextSong" },
+    { Icon = "volume_off", Action = "Mute" },
+    { Icon = "volume_down", Action = "VolumeDown" },
+    { Icon = "volume_up", Action = "VolumeUp" },
+    { Icon = "terminal", Action = ["LeftCtrl", "LeftAlt", "T"] },
+    { Icon = "archivos", Action = "File" },
+    { Icon = "calculadora", Action = "Calc" },
+]
+MoreLayerKeys = [
+    { Icon = "cerrar", Action = "Macro1" },
+    { Icon = "negrita", Action = ["LeftCtrl", "N"] },
+    { Icon = "cursiva", Action = ["LeftCtrl", "K"] },
+    { Icon = "subrayado", Action = ["LeftCtrl", "S"] },
+    { Icon = "color_letra", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "A"] },
+    { Icon = "tachado", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "T"] },
+    { Icon = "superindice", Action = ["LeftCtrl", "LeftShift", "P"] },
+    { Icon = "subindice", Action = ["LeftCtrl", "LeftShift", "B"] },
+    { Icon = "borrar_formato", Action = ["LeftCtrl", "M"] },
+]
+More2LayerKeys = [
+    { Icon = "cerrar", Action = "Macro2" },
+    { Icon = "alinear_izq", Action = ["LeftCtrl", "L"] },
+    { Icon = "alinear_centro", Action = ["LeftCtrl", "T"] },
+    { Icon = "alinear_der", Action = ["LeftCtrl", "R"] },
+    { Icon = "justificar", Action = ["LeftCtrl", "J"] },
+]
+More3LayerKeys = [
+    { Icon = "cerrar", Action = "Macro3" },
+    { Icon = "imagen", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "F"] },
+    { Icon = "comentario", Action = ["LeftCtrl", "LeftAlt", "C"] },
+    { Icon = "hipervinculo", Action = ["LeftCtrl", "LeftAlt", "K"] },
+    { Icon = "simbolo", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "C"] },
+]
+More4LayerKeys = [
+    { Icon = "cerrar", Action = "Macro4" },
+    { Icon = "guardar", Action = ["LeftCtrl", "G"] },
+    { Icon = "pdf", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "E"] },
+    { Icon = "imprimir", Action = ["LeftCtrl", "P"] },
+    { Icon = "contar", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "W"] },
+    { Icon = "ortografia_color", Action = "F7" },
+    { Icon = "reemplazar", Action = ["LeftCtrl", "H"] },
+    { Icon = "vista_impresion", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "L"] },
+]
+
+
+[layout.impress]
+MediaLayerKeys = [
+    { Icon = "presentacion", Action = "F5" },
+    { Icon = "presentacion_aqui", Action = ["LeftShift", "F5"] },
+    { Icon = "atras", Action = "PageUp" },
+    { Icon = "adelante", Action = "PageDown" },
+    { Icon = "deshacer", Action = ["LeftCtrl", "Z"] },
+    { Icon = "rehacer", Action = ["LeftCtrl", "Y"] },
+    { Stretch = 4 },
+    { Icon = "tab_formato", Action = "Macro1" },
+    { Icon = "tab_parrafo", Action = "Macro2" },
+    { Icon = "tab_insertar", Action = "Macro3" },
+    { Icon = "tab_documento", Action = "Macro4" },
+    { Icon = "emoji_1f600", Action = "EmojiPicker" },
+    { Icon = "controles", Action = "Macro5" },
+]
+More5LayerKeys = [
+    { Icon = "cerrar", Action = "Macro5" },
+    { Icon = "captura", Action = "Print" },
+    { Icon = "brightness_low", Action = "BrightnessDown" },
+    { Icon = "brightness_high", Action = "BrightnessUp" },
+    { Icon = "mic_off", Action = "MicMute" },
+    { Icon = "search", Action = "Search" },
+    { Icon = "fast_rewind", Action = "PreviousSong" },
+    { Icon = "play_pause", Action = "PlayPause" },
+    { Icon = "fast_forward", Action = "NextSong" },
+    { Icon = "volume_off", Action = "Mute" },
+    { Icon = "volume_down", Action = "VolumeDown" },
+    { Icon = "volume_up", Action = "VolumeUp" },
+    { Icon = "terminal", Action = ["LeftCtrl", "LeftAlt", "T"] },
+    { Icon = "archivos", Action = "File" },
+    { Icon = "calculadora", Action = "Calc" },
+]
+MoreLayerKeys = [
+    { Icon = "cerrar", Action = "Macro1" },
+    { Icon = "negrita", Action = ["LeftCtrl", "N"] },
+    { Icon = "cursiva", Action = ["LeftCtrl", "K"] },
+    { Icon = "subrayado", Action = ["LeftCtrl", "S"] },
+    { Icon = "agrandar", Action = ["LeftCtrl", "RightBrace"] },
+    { Icon = "achicar", Action = ["LeftCtrl", "LeftBrace"] },
+    { Icon = "color_letra", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "A"] },
+    { Icon = "tachado", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "T"] },
+    { Icon = "superindice", Action = ["LeftCtrl", "LeftShift", "P"] },
+    { Icon = "subindice", Action = ["LeftCtrl", "LeftShift", "B"] },
+    { Icon = "estilos", Action = "F11" },
+    { Icon = "borrar_formato", Action = ["LeftCtrl", "LeftShift", "M"] },
+]
+More2LayerKeys = [
+    { Icon = "cerrar", Action = "Macro2" },
+    { Icon = "alinear_izq", Action = ["LeftCtrl", "L"] },
+    { Icon = "alinear_centro", Action = ["LeftCtrl", "T"] },
+    { Icon = "alinear_der", Action = ["LeftCtrl", "R"] },
+    { Icon = "justificar", Action = ["LeftCtrl", "J"] },
+    { Icon = "sangria_menos", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "D"] },
+    { Icon = "sangria_mas", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "I"] },
+    { Icon = "interlineado", Action = ["LeftCtrl", "Num1"] },
+    { Icon = "interlineado_15", Action = ["LeftCtrl", "Num5"] },
+    { Icon = "interlineado_2", Action = ["LeftCtrl", "Num2"] },
+]
+More3LayerKeys = [
+    { Icon = "cerrar", Action = "Macro3" },
+    { Icon = "imagen", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "F"] },
+    { Icon = "tabla_color", Action = ["LeftCtrl", "F12"] },
+    { Icon = "comentario", Action = ["LeftCtrl", "LeftAlt", "C"] },
+    { Icon = "hipervinculo", Action = ["LeftCtrl", "LeftAlt", "K"] },
+    { Icon = "simbolo", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "C"] },
+]
+More4LayerKeys = [
+    { Icon = "cerrar", Action = "Macro4" },
+    { Icon = "guardar", Action = ["LeftCtrl", "G"] },
+    { Icon = "pdf", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "E"] },
+    { Icon = "imprimir", Action = ["LeftCtrl", "P"] },
+    { Icon = "ortografia_color", Action = "F7" },
+    { Icon = "reemplazar", Action = ["LeftCtrl", "H"] },
+    { Icon = "vista_impresion", Action = ["LeftCtrl", "LeftShift", "LeftAlt", "L"] },
+]
+
+
+[layout.texto]
+MediaLayerKeys = [
+    { Icon = "nuevo_doc", Action = ["LeftCtrl", "N"] },
+    { Icon = "abrir", Action = ["LeftCtrl", "O"] },
+    { Icon = "guardar", Action = ["LeftCtrl", "S"] },
+    { Icon = "search", Action = ["LeftCtrl", "F"] },
+    { Icon = "reemplazar", Action = ["LeftCtrl", "H"] },
+    { Icon = "deshacer", Action = ["LeftCtrl", "Z"] },
+    { Icon = "rehacer", Action = ["LeftCtrl", "LeftShift", "Z"] },
+    { Stretch = 6 },
+    { Icon = "mas", Action = "Macro1" },
+    { Icon = "emoji_1f600", Action = "EmojiPicker" },
+    { Icon = "controles", Action = "Macro5" },
+]
+More5LayerKeys = [
+    { Icon = "cerrar", Action = "Macro5" },
+    { Icon = "captura", Action = "Print" },
+    { Icon = "brightness_low", Action = "BrightnessDown" },
+    { Icon = "brightness_high", Action = "BrightnessUp" },
+    { Icon = "mic_off", Action = "MicMute" },
+    { Icon = "search", Action = "Search" },
+    { Icon = "fast_rewind", Action = "PreviousSong" },
+    { Icon = "play_pause", Action = "PlayPause" },
+    { Icon = "fast_forward", Action = "NextSong" },
+    { Icon = "volume_off", Action = "Mute" },
+    { Icon = "volume_down", Action = "VolumeDown" },
+    { Icon = "volume_up", Action = "VolumeUp" },
+    { Icon = "terminal", Action = ["LeftCtrl", "LeftAlt", "T"] },
+    { Icon = "archivos", Action = "File" },
+    { Icon = "calculadora", Action = "Calc" },
+]
+MoreLayerKeys = [
+    { Icon = "cerrar", Action = "Macro1" },
+    { Icon = "guardar_como", Action = ["LeftCtrl", "LeftShift", "S"] },
+    { Icon = "ir_linea", Action = ["LeftCtrl", "I"] },
+    { Icon = "nueva_pestana", Action = ["LeftCtrl", "T"] },
+    { Icon = "cerrar_pestana", Action = ["LeftCtrl", "W"] },
+    { Icon = "pestana_ant", Action = ["LeftCtrl", "LeftAlt", "PageUp"] },
+    { Icon = "pestana_sig", Action = ["LeftCtrl", "LeftAlt", "PageDown"] },
+    { Icon = "zoom_menos", Action = ["LeftCtrl", "KpMinus"] },
+    { Icon = "zoom_mas", Action = ["LeftCtrl", "KpPlus"] },
+    { Icon = "imprimir", Action = ["LeftCtrl", "P"] },
+    { Icon = "pantalla_completa", Action = "F11" },
+]
+
+
+[layout.codium]
+MediaLayerKeys = [
+    { Icon = "paleta", Action = ["LeftCtrl", "LeftShift", "P"] },
+    { Icon = "search", Action = ["LeftCtrl", "P"] },
+    { Icon = "explorador", Action = ["LeftCtrl", "LeftShift", "E"] },
+    { Icon = "buscar_proyecto", Action = ["LeftCtrl", "LeftShift", "F"] },
+    { Icon = "git", Action = ["LeftCtrl", "LeftShift", "G"] },
+    { Icon = "terminal_int", Action = ["LeftCtrl", "Grave"] },
+    { Icon = "comentar", Action = ["LeftCtrl", "Slash"] },
+    { Icon = "guardar", Action = ["LeftCtrl", "S"] },
+    { Icon = "deshacer", Action = ["LeftCtrl", "Z"] },
+    { Icon = "rehacer", Action = ["LeftCtrl", "LeftShift", "Z"] },
+    { Icon = "continuar", Action = "F5" },
+    { Icon = "definicion", Action = "F12" },
+    { Icon = "tab_edicion", Action = "Macro1" },
+    { Icon = "tab_navegacion", Action = "Macro2" },
+    { Icon = "tab_depurar", Action = "Macro3" },
+    { Icon = "tab_vista", Action = "Macro4" },
+    { Icon = "emoji_1f600", Action = "EmojiPicker" },
+    { Icon = "controles", Action = "Macro5" },
+]
+More5LayerKeys = [
+    { Icon = "cerrar", Action = "Macro5" },
+    { Icon = "captura", Action = "Print" },
+    { Icon = "brightness_low", Action = "BrightnessDown" },
+    { Icon = "brightness_high", Action = "BrightnessUp" },
+    { Icon = "mic_off", Action = "MicMute" },
+    { Icon = "search", Action = "Search" },
+    { Icon = "fast_rewind", Action = "PreviousSong" },
+    { Icon = "play_pause", Action = "PlayPause" },
+    { Icon = "fast_forward", Action = "NextSong" },
+    { Icon = "volume_off", Action = "Mute" },
+    { Icon = "volume_down", Action = "VolumeDown" },
+    { Icon = "volume_up", Action = "VolumeUp" },
+    { Icon = "terminal", Action = ["LeftCtrl", "LeftAlt", "T"] },
+    { Icon = "archivos", Action = "File" },
+    { Icon = "calculadora", Action = "Calc" },
+]
+MoreLayerKeys = [
+    { Icon = "cerrar", Action = "Macro1" },
+    { Icon = "deshacer", Action = ["LeftCtrl", "Z"] },
+    { Icon = "rehacer", Action = ["LeftCtrl", "LeftShift", "Z"] },
+    { Icon = "linea_arriba", Action = ["LeftAlt", "Up"] },
+    { Icon = "linea_abajo", Action = ["LeftAlt", "Down"] },
+    { Icon = "borrar_linea", Action = ["LeftCtrl", "LeftShift", "K"] },
+    { Icon = "siguiente_coincidencia", Action = ["LeftCtrl", "D"] },
+    { Icon = "todas_coincidencias", Action = ["LeftCtrl", "LeftShift", "L"] },
+    { Icon = "comentar_bloque", Action = ["LeftCtrl", "LeftShift", "A"] },
+    { Icon = "sangria_menos", Action = ["LeftCtrl", "LeftBrace"] },
+    { Icon = "sangria_mas", Action = ["LeftCtrl", "RightBrace"] },
+    { Icon = "plegar", Action = ["LeftCtrl", "LeftShift", "LeftBrace"] },
+    { Icon = "desplegar", Action = ["LeftCtrl", "LeftShift", "RightBrace"] },
+    { Icon = "arreglo_rapido", Action = ["LeftCtrl", "Dot"] },
+    { Icon = "formatear", Action = ["LeftCtrl", "LeftShift", "I"] },
+]
+More2LayerKeys = [
+    { Icon = "cerrar", Action = "Macro2" },
+    { Icon = "definicion", Action = "F12" },
+    { Icon = "ver_definicion", Action = ["LeftAlt", "F12"] },
+    { Icon = "referencias", Action = ["LeftShift", "F12"] },
+    { Icon = "simbolo_codigo", Action = ["LeftCtrl", "LeftShift", "O"] },
+    { Icon = "ir_linea", Action = ["LeftCtrl", "G"] },
+    { Icon = "atras", Action = ["LeftCtrl", "LeftAlt", "Minus"] },
+    { Icon = "adelante", Action = ["LeftCtrl", "LeftShift", "Minus"] },
+    { Icon = "problema_ant", Action = ["LeftShift", "F8"] },
+    { Icon = "problema_sig", Action = "F8" },
+    { Icon = "renombrar", Action = "F2" },
+    { Icon = "pestana_ant", Action = ["LeftCtrl", "PageUp"] },
+    { Icon = "pestana_sig", Action = ["LeftCtrl", "PageDown"] },
+    { Icon = "cerrar_pestana", Action = ["LeftCtrl", "W"] },
+    { Icon = "reabrir", Action = ["LeftCtrl", "LeftShift", "T"] },
+]
+More3LayerKeys = [
+    { Icon = "cerrar", Action = "Macro3" },
+    { Icon = "continuar", Action = "F5" },
+    { Icon = "detener", Action = ["LeftShift", "F5"] },
+    { Icon = "reiniciar_dep", Action = ["LeftCtrl", "LeftShift", "F5"] },
+    { Icon = "paso_encima", Action = "F10" },
+    { Icon = "paso_dentro", Action = "F11" },
+    { Icon = "paso_fuera", Action = ["LeftShift", "F11"] },
+    { Icon = "breakpoint", Action = "F9" },
+    { Icon = "ejecutar", Action = ["LeftCtrl", "F5"] },
+    { Icon = "consola", Action = ["LeftCtrl", "LeftShift", "Y"] },
+    { Icon = "depurar", Action = ["LeftCtrl", "LeftShift", "D"] },
+]
+More4LayerKeys = [
+    { Icon = "cerrar", Action = "Macro4" },
+    { Icon = "barra_lateral", Action = ["LeftCtrl", "B"] },
+    { Icon = "panel_inferior", Action = ["LeftCtrl", "J"] },
+    { Icon = "terminal_nueva", Action = ["LeftCtrl", "LeftShift", "Grave"] },
+    { Icon = "dividir", Action = ["LeftCtrl", "Backslash"] },
+    { Icon = "git", Action = ["LeftCtrl", "LeftShift", "G"] },
+    { Icon = "extensiones", Action = ["LeftCtrl", "LeftShift", "X"] },
+    { Icon = "problemas", Action = ["LeftCtrl", "LeftShift", "M"] },
+    { Icon = "vista_previa_md", Action = ["LeftCtrl", "LeftShift", "V"] },
+    { Icon = "ajuste_linea", Action = ["LeftAlt", "Z"] },
+    { Icon = "ajustes_codigo", Action = ["LeftCtrl", "Comma"] },
+    { Icon = "zoom_menos", Action = ["LeftCtrl", "KpMinus"] },
+    { Icon = "zoom_mas", Action = ["LeftCtrl", "KpPlus"] },
+    { Icon = "pantalla_completa", Action = "F11" },
+]
+
+
+[layout.correo]
+MediaLayerKeys = [
+    { Icon = "redactar", Action = ["LeftCtrl", "LeftShift", "M"] },
+    { Icon = "responder", Action = ["LeftCtrl", "R"] },
+    { Icon = "responder_todos", Action = ["LeftCtrl", "LeftShift", "R"] },
+    { Icon = "reenviar", Action = ["LeftCtrl", "F"] },
+    { Icon = "enviar_recibir", Action = "F12" },
+    { Icon = "eliminar", Action = "Delete" },
+    { Stretch = 7 },
+    { Icon = "mas", Action = "Macro1" },
+    { Icon = "emoji_1f600", Action = "EmojiPicker" },
+    { Icon = "controles", Action = "Macro5" },
+]
+More5LayerKeys = [
+    { Icon = "cerrar", Action = "Macro5" },
+    { Icon = "captura", Action = "Print" },
+    { Icon = "brightness_low", Action = "BrightnessDown" },
+    { Icon = "brightness_high", Action = "BrightnessUp" },
+    { Icon = "mic_off", Action = "MicMute" },
+    { Icon = "search", Action = "Search" },
+    { Icon = "fast_rewind", Action = "PreviousSong" },
+    { Icon = "play_pause", Action = "PlayPause" },
+    { Icon = "fast_forward", Action = "NextSong" },
+    { Icon = "volume_off", Action = "Mute" },
+    { Icon = "volume_down", Action = "VolumeDown" },
+    { Icon = "volume_up", Action = "VolumeUp" },
+    { Icon = "terminal", Action = ["LeftCtrl", "LeftAlt", "T"] },
+    { Icon = "archivos", Action = "File" },
+    { Icon = "calculadora", Action = "Calc" },
+]
+MoreLayerKeys = [
+    { Icon = "cerrar", Action = "Macro1" },
+    { Icon = "marcar_leido", Action = ["LeftCtrl", "K"] },
+    { Icon = "search", Action = ["LeftCtrl", "LeftShift", "F"] },
+    { Icon = "imprimir", Action = ["LeftCtrl", "P"] },
+]
+
+
+[layout.calendario]
+MediaLayerKeys = [
+    { Icon = "evento_nuevo", Action = ["LeftCtrl", "N"] },
+    { Icon = "hoy", Action = ["LeftCtrl", "T"] },
+    { Icon = "atras", Action = ["LeftAlt", "Left"] },
+    { Icon = "adelante", Action = ["LeftAlt", "Right"] },
+    { Icon = "search", Action = ["LeftCtrl", "F"] },
+    { Stretch = 9 },
+    { Icon = "emoji_1f600", Action = "EmojiPicker" },
+    { Icon = "controles", Action = "Macro5" },
+]
+More5LayerKeys = [
+    { Icon = "cerrar", Action = "Macro5" },
+    { Icon = "captura", Action = "Print" },
+    { Icon = "brightness_low", Action = "BrightnessDown" },
+    { Icon = "brightness_high", Action = "BrightnessUp" },
+    { Icon = "mic_off", Action = "MicMute" },
+    { Icon = "search", Action = "Search" },
+    { Icon = "fast_rewind", Action = "PreviousSong" },
+    { Icon = "play_pause", Action = "PlayPause" },
+    { Icon = "fast_forward", Action = "NextSong" },
+    { Icon = "volume_off", Action = "Mute" },
+    { Icon = "volume_down", Action = "VolumeDown" },
+    { Icon = "volume_up", Action = "VolumeUp" },
+    { Icon = "terminal", Action = ["LeftCtrl", "LeftAlt", "T"] },
+    { Icon = "archivos", Action = "File" },
+    { Icon = "calculadora", Action = "Calc" },
+]
+
+
+[layout.generica]
+MediaLayerKeys = [
+    { Icon = "nuevo_doc", Action = ["LeftCtrl", "N"] },
+    { Icon = "abrir", Action = ["LeftCtrl", "O"] },
+    { Icon = "guardar", Action = ["LeftCtrl", "S"] },
+    { Icon = "search", Action = ["LeftCtrl", "F"] },
+    { Icon = "deshacer", Action = ["LeftCtrl", "Z"] },
+    { Icon = "rehacer", Action = ["LeftCtrl", "LeftShift", "Z"] },
+    { Stretch = 7 },
+    { Icon = "mas", Action = "Macro1" },
+    { Icon = "emoji_1f600", Action = "EmojiPicker" },
+    { Icon = "controles", Action = "Macro5" },
+]
+More5LayerKeys = [
+    { Icon = "cerrar", Action = "Macro5" },
+    { Icon = "captura", Action = "Print" },
+    { Icon = "brightness_low", Action = "BrightnessDown" },
+    { Icon = "brightness_high", Action = "BrightnessUp" },
+    { Icon = "mic_off", Action = "MicMute" },
+    { Icon = "search", Action = "Search" },
+    { Icon = "fast_rewind", Action = "PreviousSong" },
+    { Icon = "play_pause", Action = "PlayPause" },
+    { Icon = "fast_forward", Action = "NextSong" },
+    { Icon = "volume_off", Action = "Mute" },
+    { Icon = "volume_down", Action = "VolumeDown" },
+    { Icon = "volume_up", Action = "VolumeUp" },
+    { Icon = "terminal", Action = ["LeftCtrl", "LeftAlt", "T"] },
+    { Icon = "archivos", Action = "File" },
+    { Icon = "calculadora", Action = "Calc" },
+]
+MoreLayerKeys = [
+    { Icon = "cerrar", Action = "Macro1" },
+    { Icon = "guardar_como", Action = ["LeftCtrl", "LeftShift", "S"] },
+    { Icon = "imprimir", Action = ["LeftCtrl", "P"] },
+    { Icon = "zoom_menos", Action = ["LeftCtrl", "KpMinus"] },
+    { Icon = "zoom_mas", Action = ["LeftCtrl", "KpPlus"] },
+    { Icon = "pantalla_completa", Action = "F11" },
+    { Icon = "ventana_izq", Action = ["LeftMeta", "Left"] },
+    { Icon = "ventana_der", Action = ["LeftMeta", "Right"] },
+    { Icon = "maximizar", Action = ["LeftMeta", "Up"] },
+    { Icon = "restaurar", Action = ["LeftMeta", "Down"] },
+    { Icon = "minimizar", Action = ["LeftMeta", "H"] },
+]
+
+
+[layout.pdf]
+MediaLayerKeys = [
+    { Icon = "atras", Action = "P" },
+    { Icon = "adelante", Action = "N" },
+    { Icon = "zoom_menos", Action = ["LeftCtrl", "KpMinus"] },
+    { Icon = "zoom_mas", Action = ["LeftCtrl", "KpPlus"] },
+    { Icon = "ajustar_ancho", Action = "W" },
+    { Icon = "search", Action = ["LeftCtrl", "F"] },
+    { Stretch = 7 },
+    { Icon = "mas", Action = "Macro1" },
+    { Icon = "emoji_1f600", Action = "EmojiPicker" },
+    { Icon = "controles", Action = "Macro5" },
+]
+More5LayerKeys = [
+    { Icon = "cerrar", Action = "Macro5" },
+    { Icon = "captura", Action = "Print" },
+    { Icon = "brightness_low", Action = "BrightnessDown" },
+    { Icon = "brightness_high", Action = "BrightnessUp" },
+    { Icon = "mic_off", Action = "MicMute" },
+    { Icon = "search", Action = "Search" },
+    { Icon = "fast_rewind", Action = "PreviousSong" },
+    { Icon = "play_pause", Action = "PlayPause" },
+    { Icon = "fast_forward", Action = "NextSong" },
+    { Icon = "volume_off", Action = "Mute" },
+    { Icon = "volume_down", Action = "VolumeDown" },
+    { Icon = "volume_up", Action = "VolumeUp" },
+    { Icon = "terminal", Action = ["LeftCtrl", "LeftAlt", "T"] },
+    { Icon = "archivos", Action = "File" },
+    { Icon = "calculadora", Action = "Calc" },
+]
+MoreLayerKeys = [
+    { Icon = "cerrar", Action = "Macro1" },
+    { Icon = "primera", Action = ["LeftCtrl", "Home"] },
+    { Icon = "ultima", Action = ["LeftCtrl", "End"] },
+    { Icon = "girar", Action = ["LeftCtrl", "Left"] },
+    { Icon = "presentacion", Action = "F5" },
+    { Icon = "pantalla_completa", Action = "F11" },
+    { Icon = "imprimir", Action = ["LeftCtrl", "P"] },
+]
+
+
+[layout.imagenes]
+MediaLayerKeys = [
+    { Icon = "atras", Action = "Left" },
+    { Icon = "adelante", Action = "Right" },
+    { Icon = "girar", Action = ["LeftCtrl", "R"] },
+    { Icon = "zoom_menos", Action = ["LeftCtrl", "KpMinus"] },
+    { Icon = "zoom_mas", Action = ["LeftCtrl", "KpPlus"] },
+    { Icon = "eliminar", Action = "Delete" },
+    { Stretch = 7 },
+    { Icon = "mas", Action = "Macro1" },
+    { Icon = "emoji_1f600", Action = "EmojiPicker" },
+    { Icon = "controles", Action = "Macro5" },
+]
+More5LayerKeys = [
+    { Icon = "cerrar", Action = "Macro5" },
+    { Icon = "captura", Action = "Print" },
+    { Icon = "brightness_low", Action = "BrightnessDown" },
+    { Icon = "brightness_high", Action = "BrightnessUp" },
+    { Icon = "mic_off", Action = "MicMute" },
+    { Icon = "search", Action = "Search" },
+    { Icon = "fast_rewind", Action = "PreviousSong" },
+    { Icon = "play_pause", Action = "PlayPause" },
+    { Icon = "fast_forward", Action = "NextSong" },
+    { Icon = "volume_off", Action = "Mute" },
+    { Icon = "volume_down", Action = "VolumeDown" },
+    { Icon = "volume_up", Action = "VolumeUp" },
+    { Icon = "terminal", Action = ["LeftCtrl", "LeftAlt", "T"] },
+    { Icon = "archivos", Action = "File" },
+    { Icon = "calculadora", Action = "Calc" },
+]
+MoreLayerKeys = [
+    { Icon = "cerrar", Action = "Macro1" },
+    { Icon = "pantalla_completa", Action = "F11" },
+    { Icon = "propiedades", Action = ["LeftAlt", "Enter"] },
+    { Icon = "primera", Action = "Home" },
+    { Icon = "ultima", Action = "End" },
+]
+
+
+[layout.musica]
+MediaLayerKeys = [
+    { Icon = "fast_rewind", Action = "PreviousSong", Stretch = 2 },
+    { Icon = "play_pause", Action = "PlayPause", Stretch = 2 },
+    { Icon = "fast_forward", Action = "NextSong", Stretch = 2 },
+    { Stretch = 8 },
+    { Icon = "emoji_1f600", Action = "EmojiPicker" },
+    { Icon = "controles", Action = "Macro5" },
+]
+More5LayerKeys = [
+    { Icon = "cerrar", Action = "Macro5" },
+    { Icon = "captura", Action = "Print" },
+    { Icon = "brightness_low", Action = "BrightnessDown" },
+    { Icon = "brightness_high", Action = "BrightnessUp" },
+    { Icon = "mic_off", Action = "MicMute" },
+    { Icon = "search", Action = "Search" },
+    { Icon = "fast_rewind", Action = "PreviousSong" },
+    { Icon = "play_pause", Action = "PlayPause" },
+    { Icon = "fast_forward", Action = "NextSong" },
+    { Icon = "volume_off", Action = "Mute" },
+    { Icon = "volume_down", Action = "VolumeDown" },
+    { Icon = "volume_up", Action = "VolumeUp" },
+    { Icon = "terminal", Action = ["LeftCtrl", "LeftAlt", "T"] },
+    { Icon = "archivos", Action = "File" },
+    { Icon = "calculadora", Action = "Calc" },
+]
+
+
+[layout.terminal]
+MediaLayerKeys = [
+    { Icon = "claude_terminal", Action = ["LeftMeta", "LeftAlt", "C"] },
+    { Icon = "nueva_pestana", Action = ["LeftCtrl", "LeftShift", "T"] },
+    { Icon = "cerrar_pestana", Action = ["LeftCtrl", "LeftShift", "W"] },
+    { Icon = "pestana_ant", Action = ["LeftCtrl", "PageUp"] },
+    { Icon = "pestana_sig", Action = ["LeftCtrl", "PageDown"] },
+    { Icon = "limpiar", Action = ["LeftCtrl", "L"] },
+    { Icon = "detener", Action = ["LeftCtrl", "C"] },
+    { Stretch = 6 },
+    { Icon = "mas", Action = "Macro1" },
+    { Icon = "emoji_1f600", Action = "EmojiPicker" },
+    { Icon = "controles", Action = "Macro5" },
+]
+More5LayerKeys = [
+    { Icon = "cerrar", Action = "Macro5" },
+    { Icon = "captura", Action = "Print" },
+    { Icon = "brightness_low", Action = "BrightnessDown" },
+    { Icon = "brightness_high", Action = "BrightnessUp" },
+    { Icon = "mic_off", Action = "MicMute" },
+    { Icon = "search", Action = "Search" },
+    { Icon = "fast_rewind", Action = "PreviousSong" },
+    { Icon = "play_pause", Action = "PlayPause" },
+    { Icon = "fast_forward", Action = "NextSong" },
+    { Icon = "volume_off", Action = "Mute" },
+    { Icon = "volume_down", Action = "VolumeDown" },
+    { Icon = "volume_up", Action = "VolumeUp" },
+    { Icon = "terminal", Action = ["LeftCtrl", "LeftAlt", "T"] },
+    { Icon = "archivos", Action = "File" },
+    { Icon = "calculadora", Action = "Calc" },
+]
+MoreLayerKeys = [
+    { Icon = "cerrar", Action = "Macro1" },
+    { Icon = "ventana_izq", Action = ["LeftMeta", "Left"] },
+    { Icon = "ventana_der", Action = ["LeftMeta", "Right"] },
+    { Icon = "maximizar", Action = ["LeftMeta", "Up"] },
+    { Icon = "restaurar", Action = ["LeftMeta", "Down"] },
+    { Icon = "minimizar", Action = ["LeftMeta", "H"] },
+    { Icon = "search", Action = ["LeftCtrl", "LeftShift", "F"] },
+    { Icon = "buscar_historial", Action = ["LeftCtrl", "R"] },
+    { Icon = "tabulador", Action = "Tab" },
+    { Icon = "historial", Action = "Up" },
+    { Icon = "nueva_ventana", Action = ["LeftCtrl", "LeftShift", "N"] },
+    { Icon = "zoom_menos", Action = ["LeftCtrl", "Minus"] },
+    { Icon = "zoom_mas", Action = ["LeftCtrl", "LeftShift", "Equal"] },
+    { Icon = "pantalla_completa", Action = "F11" },
+]

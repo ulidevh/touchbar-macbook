@@ -1,0 +1,7 @@
+#!/bin/sh
+# El Wi-Fi BCM43602 (brcmfmac) no entra en D3 y cancela la suspensión: se descarga antes y se carga al despertar.
+case "$1" in
+  pre)  modprobe -r brcmfmac_wcc brcmfmac ;;
+  post) modprobe brcmfmac ;;
+esac
+exit 0

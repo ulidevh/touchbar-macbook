@@ -1,0 +1,6 @@
+# Touch Bar T1 en configuración USB 2: el chip despierta la Mac en cuanto se suspende.
+# macOS también le quita el permiso de despertar antes de dormir. La tapa y el botón siguen despertándola.
+ACTION=="add|change", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="05ac", ATTR{idProduct}=="8600", ATTR{power/wakeup}="disabled"
+# El controlador USB interno (solo tiene el chip T1) también despertaba la Mac al suspender.
+# Teclado/trackpad (SPI), tapa y botón no dependen de él. Pierden la capacidad de despertar solo los USB externos.
+ACTION=="add|change", SUBSYSTEM=="pci", KERNEL=="0000:00:14.0", ATTR{power/wakeup}="disabled"

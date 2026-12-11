@@ -1,0 +1,14 @@
+*.ko
+*.o
+*.mod
+*.mod.c
+*.cmd
+Module.symvers
+modules.order
+__pycache__/
+target/
+*.tar.gz
+# Archivos únicos de cada Mac: nunca subirlos
+FDRData
+combined.memboot
+EMBEDDEDOS/

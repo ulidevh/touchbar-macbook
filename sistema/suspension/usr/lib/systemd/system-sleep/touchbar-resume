@@ -1,0 +1,10 @@
+#!/bin/sh
+# Touch Bar dibujada por Linux y suspensión:
+#  pre:  detener tiny-dfr (se caía al suspender con la pantalla de la barra activa)
+#  post: touchbar-t1.service la pasa a la configuración USB 2 y repite la activación;
+#        tiny-dfr (Requires=touchbar-t1) se reinicia con ella.
+case "$1" in
+  pre)  timeout 5 systemctl stop tiny-dfr.service ;;
+  post) systemctl --no-block restart touchbar-t1.service tiny-dfr.service ;;
+esac
+exit 0
