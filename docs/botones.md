@@ -1,5 +1,8 @@
 # Cambiar los botones
 
+Lo más fácil es usar la [app](app.md). Esta página explica cómo hacerlo con el generador; usa solo uno
+de los dos, porque escriben el mismo archivo.
+
 No edites `/etc/tiny-dfr/config.toml`: se reescribe cada vez que cambias de ventana. Tampoco
 `layouts.toml` a mano. Edita el generador y vuelve a instalar el resultado:
 
@@ -43,7 +46,7 @@ Nombres de teclas: [input-linux](https://docs.rs/input-linux/latest/input_linux/
 ## Íconos
 
 Están en `botones/iconos/`. Los emojis se generan con la fuente Noto Color Emoji
-(`sudo apt install python3-gi python3-cairo gir1.2-pango-1.0 fonts-noto-color-emoji`):
+(`sudo apt install python3-gi python3-gi-cairo gir1.2-pango-1.0 fonts-noto-color-emoji`):
 
 ```
 python3 botones/generar-emojis.py botones/iconos

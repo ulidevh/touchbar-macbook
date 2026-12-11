@@ -19,6 +19,12 @@ Tienen barra propia: Firefox, YouTube y videos, Archivos, LibreOffice (Writer, C
 Editor de texto, VSCodium, Evolution, Calendario, PDF, imágenes, música y Terminal. Las demás
 aplicaciones usan una barra genérica (nuevo, abrir, guardar, buscar, deshacer…).
 
+## App para cambiar los botones
+
+![La app Touch Bar](docs/app.png)
+
+[Cómo instalarla y usarla](docs/app.md)
+
 ## Equipo probado
 
 | | |
@@ -45,7 +51,8 @@ Otros modelos con T1 (MacBookPro13,x y 14,x) deberían ser parecidos, pero no se
 2. [Instalar la Touch Bar](docs/instalacion.md)
 3. [Arreglar la suspensión](docs/suspension.md)
 4. [Cambiar los botones](docs/botones.md)
-5. [Mantenimiento, problemas y cómo desinstalar](docs/mantenimiento.md)
+5. [App para cambiar los botones](docs/app.md)
+6. [Mantenimiento, problemas y cómo desinstalar](docs/mantenimiento.md)
 
 ## Contenido
 
@@ -57,6 +64,7 @@ Otros modelos con T1 (MacBookPro13,x y 14,x) deberían ser parecidos, pero no se
 | `sistema/suspension/` | Arreglos para suspender y despertar, con las mismas rutas que en `/` |
 | `gnome-extension/` | Extensión que informa la ventana activa |
 | `botones/` | Generador de botones, resultado (`layouts.toml`), íconos y atajos de GNOME |
+| `app/` | App gráfica para cambiar los botones |
 | `libreoffice/` | Atajos extra y herramienta para consultar los atajos en español |
 | `herramientas/` | Respaldo de la configuración y página para probar teclas |
 
